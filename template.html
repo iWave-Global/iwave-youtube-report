@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iWave Global YouTube report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: annual-report graphics desk — the finding first, figures with their change, calm tables.
+   IDEA: a printed quarterly channel report cover that opens into its pages.
+   PICTURE: the daily engaged-views line as one large blue mass across the first screen.
+   COLOUR and TYPE: white, black, blue #1554d1; Sofia Sans Condensed 800 + Instrument Sans.
+   LAYOUT: title band, figure band, chart band, then grids and tables; stacks under 600px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d14);--ink:light-dark(#0a0a0a,#f4f6fa);--mute:light-dark(#555b66,#a9b0bd);--line:light-dark(#e3e6ec,#232a37);--acc:light-dark(#1554d1,#4d8bff);--acc2:light-dark(#0a0a0a,#e8ebf1);--soft:light-dark(#e4ecfc,#0f1d3d);--panel:light-dark(#f5f7fa,#121826);--ok:light-dark(#1554d1,#4d8bff);--bad:light-dark(#0a0a0a,#f4f6fa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+.kicker{color:var(--mute);font-size:14px;margin:0 0 18px}
+.lead{font-size:17px;max-width:68ch;margin:0}
+.lead b{font-weight:600}
+.note{color:var(--mute);font-size:14px;margin:0 0 16px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:28px}
+.hero div{background:var(--bg);padding:18px 20px}
+.hero dt{font-size:14px;color:var(--mute)}
+.hero dd{margin:4px 0 0}
+.big{font-size:clamp(30px,4vw,44px);line-height:1;display:block;font-variant-numeric:tabular-nums}
+.hero div:first-child .big{color:var(--acc)}
+.sm{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.12);padding:8px 10px;font-size:13px;line-height:1.4;border-radius:6px;display:none;z-index:2;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,4vw,48px)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.row .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.row .lab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .lab span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.track{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:var(--acc2)}
+.track i.hot{background:var(--acc)}
+.ch{font-size:13px;font-weight:500}
+.up{color:var(--ok)}.down{color:var(--bad);font-weight:600}
+.split{display:flex;height:28px;border-radius:4px;overflow:hidden;margin:6px 0 14px}
+.split i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px}
+th{font-weight:600;color:var(--mute);background:var(--bg);position:sticky;top:0}
+th button{all:unset;cursor:pointer;padding:4px 0}
+th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+th[aria-sort=descending] button::after{content:" ↓"}th[aria-sort=ascending] button::after{content:" ↑"}
+.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:12px;background:var(--soft);color:var(--acc);font-weight:600}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:6px}
+.scroll.tall{max-height:560px}
+.search{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:min(100%,360px);margin:0 0 12px;min-height:44px}
+.search:focus-visible{outline:2px solid var(--acc)}
+details{font-size:14px;color:var(--mute)}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+dl.defs{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 16px;margin:8px 0 0}
+dl.defs dt{color:var(--ink)}dl.defs dd{margin:0}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}th:first-child,td:first-child{min-width:180px}.fig{height:260px}}
+@media print{.scroll.tall{max-height:none;overflow:visible}.search{display:none}}
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.filters .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.filters label{font-size:14px;color:var(--mute)}
+.filters select{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:36px;min-width:44px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.chip:disabled{opacity:.35;cursor:default}
+.chip:focus-visible,.filters select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fnote{font-size:13px;color:var(--mute);flex-basis:100%;margin:0}
+.wide{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:4px;font-family:"Instrument Sans",sans-serif;letter-spacing:0}
+@media(min-width:900px){.filters{padding-top:12px;padding-bottom:12px}}
+@media print{.filters{position:static}}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.logo{display:block;width:150px;height:auto}
+:root[data-theme=dark] .logo{filter:brightness(0) invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:brightness(0) invert(1)}}
+.period{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
+.plab{font-weight:600}
+.psum{font-size:15px;margin:0 0 16px;color:var(--ink)}
+.psum b{font-weight:600}
+.mrow{cursor:pointer;border-radius:4px}
+.mrow:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+@media(max-width:600px){.logo{width:120px}}
+</style>
+</head>
+<body>
+<nav class="filters" aria-label="Filter videos by publish month"><div class="wrap">
+  <label for="fy">Videos published</label>
+  <select id="fy"></select>
+  <div class="chips" id="fm" role="group" aria-label="Publish month"></div>
+  <p class="fnote" id="fnote">Pick a year and month to see only the videos published then. Their figures are what they earned in the reporting period.</p>
+</div></nav>
+<header class="band"><div class="wrap">
+  <div class="brand"><img class="logo" src="logo.png" alt="iWave Global" width="150" height="84"><p class="kicker" style="margin:0">Quarterly report · Prepared %%PREPARED%%</p></div>
+  <h1 id="title">YouTube Channel Performance Report</h1>
+  <div class="period">
+    <span class="plab">Reporting period:</span>
+    <div class="chips" id="pm" role="group" aria-label="Reporting period"></div>
+    <span class="sm" id="prange">%%PERIOD_SHORT%% (%%DAYS%% days)</span>
+  </div>
+  <p class="psum" id="psum"></p>
+  <p class="lead" id="lead"></p>
+  <dl class="hero" id="hero"></dl>
+  <p class="sm" id="heronote" hidden style="margin-top:8px">Video figures above cover the full period (%%PERIOD_SHORT%%). YouTube&rsquo;s export doesn&rsquo;t split them by month.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2><span id="dailyh">Engaged views per day</span><span class="wide">Whole channel · follows the reporting period</span></h2>
+  <p class="note">Daily engaged views, with a 7-day average to smooth out weekends.</p>
+  <div class="legend"><span><i style="background:var(--line);height:3px"></i>Daily</span><span><i style="background:var(--acc)"></i>7-day average</span></div>
+  <div class="fig" id="daily"><svg role="img" aria-label="Line chart of daily engaged views from %%PERIOD_LONG%% with a 7-day average"></svg><div class="tip"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div><h2>Month by month<span class="wide">Whole channel · tap a month</span></h2><p class="note">Engaged views per month, with the daily average.</p><div class="rows" id="months"></div></div>
+  <div><h2>Best days to publish<span class="wide">Whole channel · follows the reporting period</span></h2><p class="note" id="wdnote">Average engaged views on each weekday.</p><div class="rows" id="weekday"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+  <div><h2 id="toph">Top 10 videos</h2><p class="note"><span class="tag">new</span> marks videos published in this period.</p><div class="rows" id="top"></div></div>
+  <div><h2>Short clips vs longer videos</h2><p class="note">Share of engaged views by video length.</p><div id="formats"></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="newsec"><div class="wrap">
+  <h2>Videos published in this period</h2>
+  <p class="note">Everything uploaded from %%START_SHORT%% onward, best first.</p>
+  <div class="scroll"><table id="newt"><thead><tr><th>Video</th><th>Published</th><th>Engaged views</th><th>Views</th><th>Watch time (h)</th><th data-reach>CTR %</th><th>Subs</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="allh">All videos with activity in this period</h2>
+  <p class="note">Search by title, or click a column heading to sort.</p>
+  <label for="q" class="sm" style="display:block;margin-bottom:4px">Search videos</label>
+  <input id="q" class="search" type="search" placeholder="e.g. RFSoC, webinar, i.MX">
+  <div class="scroll tall"><table id="allt"><thead><tr>
+    <th data-k="t"><button>Video</button></th><th data-k="ts"><button>Published</button></th><th data-k="ev" aria-sort="descending"><button>Engaged views</button></th><th data-k="v"><button>Views</button></th><th data-k="wt"><button>Watch time (h)</button></th><th data-k="apv"><button>Avg % viewed</button></th><th data-k="im" data-reach><button>Impressions</button></th><th data-k="ctr" data-reach><button>CTR %</button></th><th data-k="s"><button>Subs</button></th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="sm" id="count" style="margin-top:8px"></p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <details><summary>What the metrics mean</summary>
+  <dl class="defs">
+    <dt>Engaged views</dt><dd>YouTube's stricter view count, which leaves out very brief plays, so it is lower than Views.</dd>
+    <dt>Views</dt><dd>Every view counted by YouTube, including short plays.</dd>
+    <dt>Watch time</dt><dd>Total hours people spent watching.</dd>
+    <dt>Thumbnail CTR</dt><dd>How often a thumbnail shown on YouTube was clicked.</dd>
+    <dt>Average % viewed</dt><dd>How much of a video the average viewer watched. Short clips can pass 100% when replayed.</dd>
+    <dt>Unique viewers</dt><dd>Estimated number of different people who watched.</dd>
+    <dt>New / returning viewers</dt><dd>People watching for the first time in a while, and people who came back.</dd>
+  </dl></details>
+  <p class="sm" style="margin-top:16px">Source: YouTube Studio Analytics export for the iWave Global channel, %%PERIOD_SHORT%%. %%SOURCE%% on %%PREPARED%%.</p>
+</div></footer>
+
+<script>
+const D = %%DATA%%;
+{
+const $ = (s) => document.querySelector(s);
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0 = (x) => x == null || isNaN(x) ? '—' : Math.round(x).toLocaleString('en-IN');
+const n1 = (x) => x == null || isNaN(x) ? '—' : x.toLocaleString('en-IN', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const p2 = (x) => x == null || isNaN(x) ? '—' : x.toFixed(2) + '%';
+const sg = (x) => (x > 0 ? '+' : '') + x.toFixed(1) + '%';
+const hms = (sec) => { if (!isFinite(sec)) return '—'; sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const T = D.tot;
+const reach = T.im != null;
+if (!reach) document.querySelectorAll('[data-reach]').forEach((e) => { e.hidden = true; });
+const st = {y: 'all', m: 0};
+
+// ---------- Filter controls ----------
+const years = [...new Set(D.vids.map((v) => v.y).filter(Boolean))].sort((a, b) => b - a);
+$('#fy').innerHTML = `<option value="all">All years</option>` + years.map((y) => `<option value="${y}">${y}</option>`).join('');
+const chipsHtml = () => `<button class="chip" data-m="0" aria-pressed="${st.m === 0}">All months</button>` +
+  MON.map((name, i) => {
+    const has = D.vids.some((v) => v.mo === i + 1 && (st.y === 'all' || v.y === +st.y));
+    return `<button class="chip" data-m="${i + 1}" aria-pressed="${st.m === i + 1}" ${has ? '' : 'disabled'}>${name}</button>`;
+  }).join('');
+const pick = () => D.vids.filter((v) => (st.y === 'all' || v.y === +st.y) && (st.m === 0 || v.mo === st.m));
+const label = () => st.y === 'all' && st.m === 0 ? '' : `${st.m ? MON[st.m - 1] + ' ' : ''}${st.y === 'all' ? '(any year)' : st.y}`;
+
+// ---------- Totals for a set of videos ----------
+const agg = (vs) => {
+  const sum = (k) => vs.reduce((s, v) => s + (v[k] || 0), 0);
+  const ev = sum('ev'), views = sum('v'), wt = sum('wt'), s = sum('s'), im = sum('im');
+  const ctrW = vs.reduce((a, v) => a + (v.im || 0) * (v.ctr || 0), 0);
+  const apvW = vs.reduce((a, v) => a + (v.v || 0) * (v.apv || 0), 0);
+  return {ev, v: views, wt, s, im, ctr: im ? ctrW / im : null, apv: views ? apvW / views : null, avd: views ? hms((wt * 3600) / views) : '—', n: vs.length};
+};
+
+// ---------- Reporting period (channel-wide daily data) ----------
+const days = D.daily.map(([d, v, a]) => ({d: new Date(d + 'T00:00:00Z'), s: d, v, a}));
+const MONTHS = [...new Set(days.map((p) => p.s.slice(0, 7)))];
+const mName = (k) => MON[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+const longName = (k) => ['January','February','March','April','May','June','July','August','September','October','November','December'][+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+let sp = 'all';
+const pDays = () => sp === 'all' ? days : days.filter((p) => p.s.startsWith(sp));
+const dLabel = (dt) => `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}`;
+const fmtDay = (dt) => `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()]} ${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}`;
+
+const fig = $('#daily'), svg = fig.querySelector('svg'), tip = fig.querySelector('.tip');
+const drawDaily = () => {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const ds = pDays(); if (ds.length < 2) { svg.innerHTML = ''; return; }
+  const m = {l: 36, r: 8, t: 10, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = Math.ceil(Math.max(...ds.map((p) => p.v)) / 20) * 20 || 20;
+  const x = (i) => m.l + (i / (ds.length - 1)) * iw, y = (v) => m.t + ih - (v / ymax) * ih;
+  let g = '';
+  for (let v = 0; v <= ymax; v += 20) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  const step = sp === 'all' ? (W < 520 ? 30 : 14) : (W < 520 ? 10 : 5);
+  ds.forEach((p, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : 'middle'}" font-size="12" fill="var(--mute)">${dLabel(p.d)}</text>`; });
+  const area = `M${x(0)},${y(0)} ` + ds.map((p, i) => `L${x(i)},${y(p.v)}`).join(' ') + ` L${x(ds.length - 1)},${y(0)}Z`;
+  const line = ds.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.v)}`).join(' ');
+  const avg = ds.map((p, i) => [p, i]).filter(([p]) => p.a != null).map(([p, i], k) => `${k ? 'L' : 'M'}${x(i)},${y(p.a)}`).join(' ');
+  const dots = sp === 'all' ? '' : ds.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="2.5" fill="var(--mute)"/>`).join('');
+  svg.innerHTML = g + `<path d="${area}" fill="var(--soft)" opacity=".7"/><path d="${line}" fill="none" stroke="var(--mute)" stroke-width="1" opacity=".6"/>${dots}<path d="${avg}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/><line id="gl" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink)" stroke-dasharray="3 3" style="display:none"/><circle id="gd" r="4.5" fill="var(--acc)" style="display:none"/><rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent" id="hit"/>`;
+  svg.setAttribute('aria-label', `Line chart of daily engaged views for ${sp === 'all' ? '%%PERIOD_LONG%%' : longName(sp)}, with a 7-day average`);
+  const hit = svg.querySelector('#hit'), gl = svg.querySelector('#gl'), gd = svg.querySelector('#gd');
+  const move = (ev) => {
+    const r = svg.getBoundingClientRect(), px = ev.clientX - r.left;
+    const i = Math.max(0, Math.min(ds.length - 1, Math.round(((px - m.l) / iw) * (ds.length - 1)))), p = ds[i];
+    gl.setAttribute('x1', x(i)); gl.setAttribute('x2', x(i)); gl.style.display = '';
+    gd.setAttribute('cx', x(i)); gd.setAttribute('cy', y(p.v)); gd.style.display = '';
+    tip.innerHTML = `<b>${fmtDay(p.d)}</b><br>Engaged views: ${p.v}<br><span style="color:var(--mute)">7-day avg: ${p.a == null ? '—' : n1(p.a)}</span>`;
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth; let left = x(i) + 12; if (left + tw > W) left = x(i) - tw - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, y(p.v) - 60) + 'px';
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; gl.style.display = 'none'; gd.style.display = 'none'; });
+};
+const ro = new ResizeObserver(drawDaily); ro.observe(svg);
+
+const renderPeriod = () => {
+  const ds = pDays();
+  $('#pm').innerHTML = `<button class="chip" data-p="all" aria-pressed="${sp === 'all'}">Full period</button>` +
+    MONTHS.map((k) => `<button class="chip" data-p="${k}" aria-pressed="${sp === k}">${mName(k)}</button>`).join('');
+  const first = ds[0], last = ds[ds.length - 1];
+  $('#prange').textContent = `${dLabel(first.d)} – ${dLabel(last.d)} ${last.s.slice(0, 4)} (${ds.length} days)`;
+  const tot = ds.reduce((s, p) => s + p.v, 0), pd = tot / ds.length;
+  const hi = ds.reduce((a, p) => (p.v > a.v ? p : a)), lo = ds.reduce((a, p) => (p.v < a.v ? p : a));
+  const mo = D.months.find((r) => sp !== 'all' && r.k === sp);
+  $('#psum').innerHTML = `<b>${n0(tot)}</b> engaged views · <b>${n1(pd)}</b> a day` +
+    (mo && mo.ch != null ? ` · <span class="ch ${mo.ch >= 0 ? 'up' : 'down'}">${sg(mo.ch)}</span> a day vs the month before` : '') +
+    ` · best day ${esc(fmtDay(hi.d))} (<b>${hi.v}</b>) · quietest ${esc(fmtDay(lo.d))} (${lo.v})`;
+  $('#heronote').hidden = sp === 'all';
+  $('#dailyh').textContent = sp === 'all' ? 'Engaged views per day' : `Engaged views per day · ${longName(sp)}`;
+
+  // Months list: highlight the picked month (or the best month on the full period)
+  const mmax = Math.max(...D.months.map((r) => r.ev)), best = Math.max(...D.months.map((r) => r.pd));
+  $('#months').innerHTML = D.months.map((r, i) => {
+    const k = r.k, on = sp === 'all' ? r.pd === best : sp === k;
+    return `<div class="row mrow" tabindex="0" role="button" data-p="${k}" aria-pressed="${sp === k}"><div class="lab"><span>${r.m} ${k.slice(0, 4)} · ${n1(r.pd)}/day ${r.ch == null ? '' : `<span class="ch ${r.ch >= 0 ? 'up' : 'down'}">${sg(r.ch)}</span>`}</span><span>${n0(r.ev)}</span></div><div class="track"><i class="${on ? 'hot' : ''}" style="width:${(r.ev / mmax) * 100}%"></i></div></div>`;
+  }).join('');
+
+  // Weekday averages for the picked period
+  const order = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const wd = order.map((name, i) => { const g = ds.filter((p) => (p.d.getUTCDay() + 6) % 7 === i); return {d: name, n: g.length, avg: g.length ? g.reduce((s, p) => s + p.v, 0) / g.length : 0}; });
+  const wmax = Math.max(...wd.map((r) => r.avg)) || 1;
+  $('#wdnote').textContent = sp === 'all' ? 'Average engaged views on each weekday.' : `Average engaged views on each weekday in ${longName(sp)}.`;
+  $('#weekday').innerHTML = wd.map((r) => `<div class="row"><div class="lab"><span>${r.d} <span class="sm">· ${r.n} days</span></span><span>${n1(r.avg)}</span></div><div class="track"><i class="${r.avg === wmax ? 'hot' : ''}" style="width:${(r.avg / wmax) * 100}%"></i></div></div>`).join('');
+  drawDaily();
+};
+const setPeriod = (p) => { sp = p; renderPeriod(); };
+$('#pm').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) setPeriod(b.dataset.p); });
+$('#months').addEventListener('click', (e) => { const r = e.target.closest('.mrow'); if (r) setPeriod(sp === r.dataset.p ? 'all' : r.dataset.p); });
+$('#months').addEventListener('keydown', (e) => { const r = e.target.closest('.mrow'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setPeriod(sp === r.dataset.p ? 'all' : r.dataset.p); } });
+
+// ---------- Filtered parts ----------
+let sk = 'ev', sd = -1;
+const drawAll = () => {
+  const q = $('#q').value.trim().toLowerCase();
+  const base = pick();
+  const rows = base.filter((r) => !q || String(r.t).toLowerCase().includes(q)).slice().sort((a, b) => {
+    const A = sk === 't' ? String(a.t).toLowerCase() : (a[sk] ?? -Infinity), B = sk === 't' ? String(b.t).toLowerCase() : (b[sk] ?? -Infinity);
+    return A < B ? -sd : A > B ? sd : 0;
+  });
+  $('#allt tbody').innerHTML = rows.length ? rows.map((r) => `<tr><td>${esc(r.t)}${r.n ? '<span class="tag">new</span>' : ''}</td><td>${esc(r.p)}</td><td>${n0(r.ev)}</td><td>${n0(r.v)}</td><td>${n1(r.wt)}</td><td>${p2(r.apv)}</td>${reach ? `<td>${n0(r.im)}</td><td>${p2(r.ctr)}</td>` : ''}<td>${n0(r.s)}</td></tr>`).join('') : `<tr><td colspan="9">No videos match.</td></tr>`;
+  $('#count').textContent = `Showing ${rows.length} of ${base.length} videos.`;
+};
+
+const render = () => {
+  const vs = pick(), L = label(), all = !L;
+  $('#fm').innerHTML = chipsHtml();
+  $('#fnote').textContent = all
+    ? 'Pick a year and month to see only the videos published then. Their figures are what they earned in the reporting period.'
+    : `Showing ${vs.length} video${vs.length === 1 ? '' : 's'} published in ${L}. Figures are what they earned from %%PERIOD_FROM_TO%%.`;
+
+  // Headline figures: exact channel totals when unfiltered, else summed over the picked videos
+  const A = all ? {...T, n: D.vids.length} : agg(vs);
+  const hero = [
+    ['Engaged views', n0(A.ev), 'Views: ' + n0(A.v)],
+    ['Watch time (hours)', n1(A.wt), 'Avg view duration ' + esc(A.avd)],
+    ['Subscribers gained', (A.s > 0 ? '+' : '') + n0(A.s), 'Net, after unsubscribes'],
+    reach ? ['Thumbnail CTR', p2(A.ctr), n0(A.im) + ' impressions'] : null,
+    ['Average % viewed', p2(A.apv), all ? 'Across all videos' : 'Weighted by views'],
+    all ? (T.uv != null ? ['Unique viewers', n0(T.uv), 'New ' + n0(T.nv) + ' · Returning ' + n0(T.ret)] : ['Videos with views', n0(D.vids.length), 'In this period']) : ['Videos', n0(A.n), 'Published in ' + esc(L)],
+  ].filter(Boolean);
+  $('#hero').innerHTML = hero.map(([a, b, c]) => `<div><dt>${a}</dt><dd><span class="big">${b}</span><span class="sm">${c}</span></dd></div>`).join('');
+
+  // Summary sentence
+  const FULLM = {Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+  const lm = D.months[D.months.length - 1], pm = D.months[D.months.length - 2];
+  const lmName = FULLM[lm.m] + (lm.days < 28 ? ` (first ${lm.days} days)` : '');
+  const bestV = vs.slice().sort((a, b) => (b.ev || 0) - (a.ev || 0))[0];
+  $('#lead').innerHTML = all
+    ? `The channel earned <b>${n0(T.ev)}</b> engaged views in this period, about <b>${n1(D.perday)}</b> a day. ${lmName} averaged <b>${n1(lm.pd)}</b> a day, <b>${sg(lm.ch)}</b> on ${FULLM[pm.m]}'s ${n1(pm.pd)}. The top three videos brought <b>${n1(D.top3)}%</b> of all engaged views, while the <b>${D.newn}</b> videos published in this period brought <b>${n1(D.newsh)}%</b>.`
+    : vs.length
+      ? `The <b>${vs.length}</b> video${vs.length === 1 ? '' : 's'} published in <b>${esc(L)}</b> earned <b>${n0(A.ev)}</b> engaged views and <b>${n1(A.wt)}</b> hours of watch time in this period, <b>${n1((A.ev / T.ev) * 100)}%</b> of the channel's engaged views. The best performer was “${esc(bestV.t)}” with <b>${n0(bestV.ev)}</b> engaged views.`
+      : `No videos were published in ${esc(L)}.`;
+
+  // Top 10
+  const top = vs.slice().sort((a, b) => (b.ev || 0) - (a.ev || 0)).slice(0, 10), tmax = (top[0] && top[0].ev) || 1;
+  $('#toph').textContent = all ? 'Top 10 videos' : `Top videos published in ${L}`;
+  $('#top').innerHTML = top.length ? top.map((r) => `<div class="row"><div class="lab"><span>${esc(r.t)}${r.n ? '<span class="tag">new</span>' : ''}</span><span>${n0(r.ev)}</span></div><div class="track"><i class="${r.n ? 'hot' : ''}" style="width:${((r.ev || 0) / tmax) * 100}%"></i></div><span class="sm">${esc(r.p)} · ${n1(r.wt)} h watched${reach ? ' · CTR ' + p2(r.ctr) : ''}</span></div>`).join('') : '<p class="note">No videos for this month.</p>';
+
+  // Short vs long
+  const tev = vs.reduce((s, v) => s + (v.ev || 0), 0) || 1;
+  const fm = [['Short clips (≤60s)', vs.filter((v) => v.du != null && v.du <= 60)], ['Longer videos', vs.filter((v) => v.du != null && v.du > 60)]]
+    .map(([f, g]) => ({f, n: g.length, ev: g.reduce((s, v) => s + (v.ev || 0), 0), wt: g.reduce((s, v) => s + (v.wt || 0), 0)}));
+  fm.forEach((r) => { r.sh = (r.ev / tev) * 100; });
+  $('#formats').innerHTML = `<div class="split">${fm.map((r, i) => `<i style="width:${r.sh}%;background:${i ? 'var(--acc)' : 'var(--acc2)'}"></i>`).join('')}</div>` +
+    `<div class="rows">${fm.map((r, i) => `<div class="lab" style="display:flex;justify-content:space-between;gap:12px;font-size:14px;flex-wrap:wrap"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:${i ? 'var(--acc)' : 'var(--acc2)'}"></i>${esc(r.f)}</span><span><b>${n1(r.sh)}%</b> <span class="sm">· ${r.n} videos · ${n1(r.wt)} h watched</span></span></div>`).join('')}</div>`;
+
+  // This quarter's uploads: shown only when unfiltered (the filtered list is in the table below)
+  $('#newsec').hidden = !all;
+  if (all) {
+    const newv = D.vids.filter((r) => r.n);
+    $('#newt tbody').innerHTML = newv.map((r) => `<tr><td>${esc(r.t)}</td><td>${esc(r.p)}</td><td>${n0(r.ev)}</td><td>${n0(r.v)}</td><td>${n1(r.wt)}</td>${reach ? `<td>${p2(r.ctr)}</td>` : ''}<td>${n0(r.s)}</td></tr>`).join('');
+  }
+  $('#allh').textContent = all ? 'All videos with activity in this period' : `Videos published in ${L}`;
+  drawAll();
+};
+
+$('#fy').addEventListener('change', (e) => {
+  st.y = e.target.value;
+  if (st.m && !D.vids.some((v) => v.mo === st.m && (st.y === 'all' || v.y === +st.y))) st.m = 0;
+  render();
+});
+$('#fm').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b || b.disabled) return;
+  st.m = +b.dataset.m; render();
+});
+document.querySelectorAll('#allt th').forEach((th) => th.querySelector('button').addEventListener('click', () => {
+  const k = th.dataset.k; if (sk === k) sd = -sd; else { sk = k; sd = k === 't' ? 1 : -1; }
+  document.querySelectorAll('#allt th').forEach((h) => h.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', sd === 1 ? 'ascending' : 'descending'); drawAll();
+}));
+$('#q').addEventListener('input', drawAll);
+renderPeriod();
+render();
+}
+</script>
+</body>
+</html>
